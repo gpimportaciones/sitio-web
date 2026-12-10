@@ -417,3 +417,6 @@ h1,h2,h3,.gf-stats b,.facts4 b,.timeline b,.steps li::before{font-variant-numeri
 .sku .ficha::before{content:"";width:12px;height:14px;border:1.5px solid currentColor;border-radius:2px;background:linear-gradient(currentColor,currentColor) 50% 40%/6px 1.5px no-repeat,linear-gradient(currentColor,currentColor) 50% 65%/6px 1.5px no-repeat}
 .sku .ficha:hover{text-decoration:underline}
 .direct .who{display:block;font-size:.9rem;color:var(--muted);margin-top:2px}
+
+/* mapa en tonos grises */
+#map .leaflet-tile-pane{filter:grayscale(1) brightness(1.04) contrast(.92)}
