@@ -79,16 +79,11 @@
   var shelf = $("#shelf");
   if (shelf) {
     var order = ["menthe-pastille","violette","sureau","cassis-bourgogne","banane","mandarine","rose","passion","abricot","rhubarbe","gingembre","marasquin","lichi","vanille","cacao-blanc","curacao-triple-sec","framboise","grenade","mangue","poire","ananas","espelette"];
-    shelf.innerHTML = order.map(function (id, i) {
+    var item = function (id, i, dup) {
       var s = SKUS.filter(function (x) { return x.id === id; })[0]; if (!s) return "";
-      return '<a href="giffard.html#' + id + '" style="--i:' + i + '"><img src="' + img(id) + '" alt="Giffard ' + esc(s.fr) + '" loading="lazy" decoding="async"><span>' + bi(s.es, s.en) + "</span></a>";
-    }).join("");
-    var bb = shelf.closest(".backbar");
-    if (bb && "IntersectionObserver" in window) {
-      bb.classList.add("reveal");
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { bb.classList.add("in"); io.disconnect(); } }); }, { threshold: .25 });
-      io.observe(bb);
-    }
+      return '<a href="giffard.html#' + id + '" style="--c:' + (s.c || "#e9e4dc") + '"' + (dup ? ' aria-hidden="true" tabindex="-1"' : "") + '><span class="disc"></span><img src="' + img(id) + '" alt="' + (dup ? "" : "Giffard " + esc(s.fr)) + '" loading="lazy" decoding="async"><em>' + bi(s.es, s.en) + "</em></a>";
+    };
+    shelf.innerHTML = order.map(function (id, i) { return item(id, i, false); }).join("") + order.map(function (id, i) { return item(id, i, true); }).join("");
   }
 
   /* ---------- catálogo ---------- */
@@ -103,7 +98,7 @@
       var items = SKUS.filter(function (s) { return s.grupo === t.k; });
       return '<section class="tier" data-tier="' + t.k + '"><div class="tier-title"><h3>' + bi(t.es, t.en) + "</h3><p>" + bi(t.des, t.den) + '</p></div><div class="skus">' +
         items.map(function (s) {
-          return '<article class="sku" id="' + s.id + '" data-grupo="' + s.grupo + '"' + (s.nuevo ? ' data-nuevo="1"' : "") + '><div class="vis">' +
+          return '<article class="sku" id="' + s.id + '" data-grupo="' + s.grupo + '"' + (s.nuevo ? ' data-nuevo="1"' : "") + '><div class="vis" style="--c:' + (s.c || "#e9e4dc") + '">' +
             (s.nuevo ? '<span class="tag nuevo">' + bi("Nuevo", "New") + "</span>" : "") +
             '<img src="' + img(s.id) + '" alt="Botella Giffard ' + esc(s.fr) + '" loading="lazy" decoding="async"></div><div class="body"><h3>' + bi(s.es, s.en) +
             '</h3><p class="fr">' + bi(s.fr, s.frEn || s.fr) + '</p><p class="notes">' + bi(s.nes, s.nen) + '</p><div class="meta"><span><b>' + s.abv + "%</b> " + bi("alc. vol.", "ABV") + "</span><span>700 ml</span></div>" + (s.ficha ? '<a class="ficha" href="assets/fichas/giffard-' + s.id + '-ficha-tecnica.pdf" target="_blank" rel="noopener">' + bi("Ficha técnica (PDF)", "Spec sheet (PDF)") + "</a>" : "") + "</div></article>";
@@ -205,6 +200,16 @@
       });
       map.fitBounds(L.latLngBounds(all).pad(.15));
     }
+  }
+
+  /* ---------- aparición suave ---------- */
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var rvEls = $$(".aud, .ck, .sku, .steps li, .pillars > div, .cuentas li, .head, .gf-intro, .acc-head, .split > *, .facts4, .soon, .finder");
+    rvEls.forEach(function (el) { el.classList.add("rv"); });
+    var rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    rvEls.forEach(function (el, i) { el.style.transitionDelay = ((i % 4) * 70) + "ms"; rio.observe(el); });
   }
 
   /* ---------- formulario ---------- */
